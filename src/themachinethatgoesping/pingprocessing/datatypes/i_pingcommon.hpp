@@ -303,5 +303,6 @@ class I_PingCommon
 } // namespace pingprocessing
 } // namespace themachinethatgoesping
 
+// IGNORE_DOC:mkd_doc_Option
 extern template class themachinethatgoesping::tools::classhelper::Option<
     themachinethatgoesping::pingprocessing::datatypes::t_pingfeature>;

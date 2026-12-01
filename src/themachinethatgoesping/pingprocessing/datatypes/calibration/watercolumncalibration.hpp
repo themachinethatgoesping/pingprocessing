@@ -476,6 +476,7 @@ inline std::size_t hash_value(const WaterColumnCalibration& arg)
 }
 }
 
+// IGNORE_DOC:mkd_doc_OptionFrozen
 extern template class themachinethatgoesping::tools::classhelper::OptionFrozen<
     themachinethatgoesping::pingprocessing::datatypes::calibration::t_calibration_type,
     themachinethatgoesping::pingprocessing::datatypes::calibration::

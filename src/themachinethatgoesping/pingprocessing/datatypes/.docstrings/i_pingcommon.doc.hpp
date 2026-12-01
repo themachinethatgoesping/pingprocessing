@@ -1,4 +1,4 @@
-//sourcehash: c32a5f357e073e028e36a7e632c11ff31258ded29cbfb6ca15ab43a1d01966ee
+//sourcehash: d831a809c73d59c622e50f0495f42509faca37314a03ec0cf611a5c0c4833bab
 
 /*
   This file contains docstrings for use in the Python bindings.
@@ -41,7 +41,6 @@
 #endif
 
 
-static const char *mkd_doc_Option = R"doc()doc";
 
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingCommon = R"doc()doc";
 

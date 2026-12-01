@@ -1,4 +1,4 @@
-//sourcehash: 328859b389afe9daf2fb302b5fe53088114aef844c06e56767997cb9c0f644bb
+//sourcehash: 43ae9cf53e5a2c126487f8c71d7ae1850b0780a0cbc951bfd6b192562370bf07
 
 /*
   This file contains docstrings for use in the Python bindings.
@@ -41,7 +41,6 @@
 #endif
 
 
-static const char *mkd_doc_OptionFrozen = R"doc()doc";
 
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_calibration_WaterColumnCalibration = R"doc()doc";
 
