@@ -39,7 +39,7 @@ std::map<t_pingfeature, std::function<bool()>> I_PingBottom::secondary_feature_f
 	__PING_REGISTER_FEATURE__(features, beam_crosstrack_angles_legacy);
 
 	// I_MBESRawDetectionInfos features
-	__PING_REGISTER_FEATURE__(features, ref_pingtime);
+	__PING_REGISTER_FEATURE__(features, ref_ping_timestamp);
 	__PING_REGISTER_FEATURE__(features, ref_pose);
 	__PING_REGISTER_FEATURE__(features, surface_sound_speed);
 	__PING_REGISTER_FEATURE__(features, sector_beam_numbers);

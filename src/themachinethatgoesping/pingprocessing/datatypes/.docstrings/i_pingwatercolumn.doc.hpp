@@ -1,4 +1,4 @@
-//sourcehash: 53b86ac36be3dacbb5911b17101a8629943b4e929a6acd84c7490ac99bbb0378
+//sourcehash: 95215ebad9f40fbd8062c498f4a1e3f35bd7646d5404486015fd2ec337504aa6
 
 /*
   This file contains docstrings for use in the Python bindings.
@@ -137,6 +137,8 @@ static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_Pin
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingWatercolumn_get_pv = R"doc()doc";
 
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingWatercolumn_get_pv_2 = R"doc()doc";
+
+static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingWatercolumn_get_ref_ping_timestamp = R"doc()doc";
 
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingWatercolumn_get_rp = R"doc()doc";
 

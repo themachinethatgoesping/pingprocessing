@@ -1,4 +1,4 @@
-//sourcehash: 8885a7fc5c7ec74944b8655f0c39bf156149ca47b49dca7e238c3f4dd405582d
+//sourcehash: c2f948be4dda84ab7002a09021aeba70e0f61a9771dabbed0570163e78cfe044
 
 /*
   This file contains docstrings for use in the Python bindings.
@@ -76,6 +76,8 @@ static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_Pin
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingBottom_get_number_of_beams_legacy = R"doc()doc";
 
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingBottom_get_number_of_tx_sectors_legacy = R"doc()doc";
+
+static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingBottom_get_ref_ping_timestamp = R"doc()doc";
 
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_I_PingBottom_get_two_way_travel_times_legacy = R"doc()doc";
 

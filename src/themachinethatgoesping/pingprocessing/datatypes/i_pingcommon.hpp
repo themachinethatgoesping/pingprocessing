@@ -81,7 +81,7 @@ enum class t_pingfeature : uint8_t
     xyz,
 
     /* I_MBESRawDetectionInfos (common to I_PingBottom and I_PingWatercolumn) */
-    ref_pingtime,
+    ref_ping_timestamp,
     ref_pose,
     surface_sound_speed,
     sector_beam_numbers,

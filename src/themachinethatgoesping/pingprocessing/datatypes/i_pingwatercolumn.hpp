@@ -39,8 +39,8 @@
 #include <themachinethatgoesping/navigation/navigationinterpolatorlatlon.hpp>
 #include <themachinethatgoesping/tools/classhelper/objectprinter.hpp>
 
-#include <themachinethatgoesping/algorithms/pingtools/beamsampleselection.hpp>
 #include "i_pingcommon.hpp"
+#include <themachinethatgoesping/algorithms/pingtools/beamsampleselection.hpp>
 
 #include "calibration/multisectorwatercolumncalibration.hpp"
 #include "calibration/watercolumncalibration.hpp"
@@ -65,11 +65,12 @@ class I_PingWatercolumn
     , public algorithms::geoprocessing::raytracers2::I_MBESRawDetectionInfos
 {
     bool _beam_sample_selection_all_is_initialized = false;
-    // intermodule_holder: this interface lives in the pingprocessing static lib which is linked into
-    // BOTH pingprocessing_nanopy.so and echosounders_nanopy.so. A default (static_holder) flyweight
-    // factory is hidden-visibility => one per .so; lazily interning here and destroying across the
-    // mismatched factory corrupts the heap (std::bad_array_new_length). intermodule_holder shares a
-    // single process-wide factory across modules, keeping the flyweight's dedup while fixing this.
+    // intermodule_holder: this interface lives in the pingprocessing static lib which is linked
+    // into BOTH pingprocessing_nanopy.so and echosounders_nanopy.so. A default (static_holder)
+    // flyweight factory is hidden-visibility => one per .so; lazily interning here and destroying
+    // across the mismatched factory corrupts the heap (std::bad_array_new_length).
+    // intermodule_holder shares a single process-wide factory across modules, keeping the
+    // flyweight's dedup while fixing this.
     boost::flyweight<algorithms::pingtools::BeamSampleSelection,
                      boost::flyweights::intermodule_holder>
         _beam_sample_selection_all;
@@ -96,7 +97,10 @@ class I_PingWatercolumn
     std::map<t_pingfeature, std::function<bool()>> feature_group_functions() const override;
 
     // mbesrawdetectioninfos interface
-    //virtual double get_ref_pingtime() const; 
+    double get_ref_ping_timestamp() const override
+    {
+        return this->get_ping_info()->get_timestamp();
+    }
 
     virtual bool has_tx_signal_parameters_legacy() const;
     virtual bool has_number_of_tx_sectors_legacy() const;
@@ -106,9 +110,9 @@ class I_PingWatercolumn
     bool         has_beam_selection_all() const;
     virtual bool has_number_of_beams_legacy() const;
     virtual bool has_beam_crosstrack_angles_legacy() const;
-    /// Returns true if get_beam_crosstrack_angles_legacy() produces gravity-referenced (world-frame)
-    /// angles. When false (default), angles are in the vessel/transducer frame and the raytracer
-    /// must apply the sensor orientation (roll/pitch) to convert to world-frame.
+    /// Returns true if get_beam_crosstrack_angles_legacy() produces gravity-referenced
+    /// (world-frame) angles. When false (default), angles are in the vessel/transducer frame and
+    /// the raytracer must apply the sensor orientation (roll/pitch) to convert to world-frame.
     virtual bool has_beam_crosstrack_angles_in_world_frame() const { return false; }
 
     virtual bool has_watercolumn_calibration() const;
@@ -138,20 +142,23 @@ class I_PingWatercolumn
     virtual float get_sample_interval();
 
     xt::xtensor<size_t, 1>         get_tx_sector_per_beam_legacy();
-    virtual xt::xtensor<size_t, 1> get_tx_sector_per_beam_legacy(const algorithms::pingtools::BeamSelection& bs);
+    virtual xt::xtensor<size_t, 1> get_tx_sector_per_beam_legacy(
+        const algorithms::pingtools::BeamSelection& bs);
 
     std::vector<std::vector<size_t>>         get_beam_numbers_per_tx_sector_legacy();
     virtual std::vector<std::vector<size_t>> get_beam_numbers_per_tx_sector_legacy(
         const algorithms::pingtools::BeamSelection& bs);
 
     algorithms::pingtools::BeamSelection get_beam_selection_all();
-    virtual uint32_t         get_number_of_beams_legacy() const;
+    virtual uint32_t                     get_number_of_beams_legacy() const;
 
     xt::xtensor<float, 1>         get_beam_crosstrack_angles_legacy();
-    virtual xt::xtensor<float, 1> get_beam_crosstrack_angles_legacy(const algorithms::pingtools::BeamSelection& bs);
+    virtual xt::xtensor<float, 1> get_beam_crosstrack_angles_legacy(
+        const algorithms::pingtools::BeamSelection& bs);
 
     xt::xtensor<float, 1>         get_beam_alongtrack_angles();
-    virtual xt::xtensor<float, 1> get_beam_alongtrack_angles(const algorithms::pingtools::BeamSelection& bs);
+    virtual xt::xtensor<float, 1> get_beam_alongtrack_angles(
+        const algorithms::pingtools::BeamSelection& bs);
 
     virtual xt::xtensor<uint32_t, 1> get_first_sample_offset_per_beam();
 
@@ -161,7 +168,8 @@ class I_PingWatercolumn
 
     virtual float get_sound_speed_at_transducer_legacy();
 
-    xt::xtensor<float, 1> get_approximate_ranges(const algorithms::pingtools::BeamSampleSelection& selection);
+    xt::xtensor<float, 1> get_approximate_ranges(
+        const algorithms::pingtools::BeamSampleSelection& selection);
     xt::xtensor<float, 1> get_approximate_ranges();
 
     const algorithms::pingtools::BeamSampleSelection& get_beam_sample_selection_all();
@@ -177,23 +185,33 @@ class I_PingWatercolumn
     xt::xtensor<float, 2> get_sp(int mp_cores = 1);
     xt::xtensor<float, 2> get_sv(int mp_cores = 1);
 
-    virtual xt::xtensor<float, 2> get_amplitudes(const algorithms::pingtools::BeamSampleSelection& selection,
-                                                 int mp_cores = 1);
-    xt::xtensor<float, 2> get_rp(const algorithms::pingtools::BeamSampleSelection& selection, int mp_cores = 1);
-    virtual xt::xtensor<float, 2> get_rv(const algorithms::pingtools::BeamSampleSelection& selection,
-                                         int                                   mp_cores = 1);
-    xt::xtensor<float, 2> get_pp(const algorithms::pingtools::BeamSampleSelection& selection, int mp_cores = 1);
-    virtual xt::xtensor<float, 2> get_pv(const algorithms::pingtools::BeamSampleSelection& selection,
-                                         int                                   mp_cores = 1);
-    xt::xtensor<float, 2> get_ap(const algorithms::pingtools::BeamSampleSelection& selection, int mp_cores = 1);
-    virtual xt::xtensor<float, 2> get_av(const algorithms::pingtools::BeamSampleSelection& selection,
-                                         int                                   mp_cores = 1);
-    virtual xt::xtensor<float, 2> get_power(const algorithms::pingtools::BeamSampleSelection& selection,
-                                            int                                   mp_cores = 1);
-    virtual xt::xtensor<float, 2> get_sp(const algorithms::pingtools::BeamSampleSelection& selection,
-                                         int                                   mp_cores = 1);
-    virtual xt::xtensor<float, 2> get_sv(const algorithms::pingtools::BeamSampleSelection& selection,
-                                         int                                   mp_cores = 1);
+    virtual xt::xtensor<float, 2> get_amplitudes(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1);
+    xt::xtensor<float, 2> get_rp(const algorithms::pingtools::BeamSampleSelection& selection,
+                                 int                                               mp_cores = 1);
+    virtual xt::xtensor<float, 2> get_rv(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1);
+    xt::xtensor<float, 2> get_pp(const algorithms::pingtools::BeamSampleSelection& selection,
+                                 int                                               mp_cores = 1);
+    virtual xt::xtensor<float, 2> get_pv(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1);
+    xt::xtensor<float, 2> get_ap(const algorithms::pingtools::BeamSampleSelection& selection,
+                                 int                                               mp_cores = 1);
+    virtual xt::xtensor<float, 2> get_av(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1);
+    virtual xt::xtensor<float, 2> get_power(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1);
+    virtual xt::xtensor<float, 2> get_sp(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1);
+    virtual xt::xtensor<float, 2> get_sv(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1);
 
     int  _test_mode = 0;
     void set_test_mode(int test_test_mode);
@@ -206,8 +224,9 @@ class I_PingWatercolumn
         int mp_cores = 1);
 
     template<calibration::WaterColumnCalibration::t_calibration_type calibration_type>
-    xt::xtensor<float, 2> get_wci_correction(const algorithms::pingtools::BeamSampleSelection& selection,
-                                             int                                   mp_cores = 1)
+    xt::xtensor<float, 2> get_wci_correction(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1)
     {
         auto amplitudes = xt::xtensor<float, 2>::from_shape(
             { selection.get_number_of_beams(),
@@ -238,8 +257,8 @@ class I_PingWatercolumn
 
     xt::xtensor<float, 2> get_wci_correction(
         const algorithms::pingtools::BeamSampleSelection& selection,
-        const calibration::o_calibration_type calibration1,
-        const calibration::o_calibration_type calibration_base =
+        const calibration::o_calibration_type             calibration1,
+        const calibration::o_calibration_type             calibration_base =
             calibration::t_calibration_type::power,
         int mp_cores = 1);
 
@@ -251,8 +270,9 @@ class I_PingWatercolumn
                                   int                                   mp_cores = 1);
 
     template<calibration::WaterColumnCalibration::t_calibration_type calibration_type>
-    xt::xtensor<float, 2> get_calibrated_wci(const algorithms::pingtools::BeamSampleSelection& selection,
-                                             int                                   mp_cores = 1)
+    xt::xtensor<float, 2> get_calibrated_wci(
+        const algorithms::pingtools::BeamSampleSelection& selection,
+        int                                               mp_cores = 1)
     {
         if (this->get_number_of_tx_sectors_legacy() == 1)
             switch (_test_mode)

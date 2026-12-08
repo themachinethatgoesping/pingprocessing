@@ -27,8 +27,8 @@
 
 #include <xtensor/containers/xtensor.hpp>
 
-#include <themachinethatgoesping/algorithms/pingtools/beamselection.hpp>
 #include "i_pingcommon.hpp"
+#include <themachinethatgoesping/algorithms/pingtools/beamselection.hpp>
 
 namespace themachinethatgoesping {
 namespace pingprocessing {
@@ -62,6 +62,9 @@ class I_PingBottom
     std::map<t_pingfeature, std::function<bool()>> secondary_feature_functions() const override;
     std::map<t_pingfeature, std::function<bool()>> feature_group_functions() const override;
 
+    // mbesrawdetectioninfos interface
+    double get_ref_ping_timestamp() const override { return this->get_ping_info()->get_timestamp(); }
+
     virtual bool has_tx_signal_parameters_legacy() const;
     virtual bool has_number_of_tx_sectors_legacy() const;
     virtual bool has_beam_numbers_per_tx_sector_legacy() const;
@@ -75,34 +78,34 @@ class I_PingBottom
     virtual bool has_xyz() const;
 
     virtual std::vector<algorithms::signalprocessing::datastructures::TxSignalParameters>
-        get_tx_signal_parameters_legacy();
+                   get_tx_signal_parameters_legacy();
     virtual size_t get_number_of_tx_sectors_legacy();
 
-    xt::xtensor<size_t, 1> get_tx_sector_per_beam_legacy();
-    virtual xt::xtensor<size_t, 1>
-        get_tx_sector_per_beam_legacy(const algorithms::pingtools::BeamSelection& bs);
+    xt::xtensor<size_t, 1>         get_tx_sector_per_beam_legacy();
+    virtual xt::xtensor<size_t, 1> get_tx_sector_per_beam_legacy(
+        const algorithms::pingtools::BeamSelection& bs);
 
-    std::vector<std::vector<size_t>> get_beam_numbers_per_tx_sector_legacy();
-    virtual std::vector<std::vector<size_t>>
-        get_beam_numbers_per_tx_sector_legacy(const algorithms::pingtools::BeamSelection& bs);
+    std::vector<std::vector<size_t>>         get_beam_numbers_per_tx_sector_legacy();
+    virtual std::vector<std::vector<size_t>> get_beam_numbers_per_tx_sector_legacy(
+        const algorithms::pingtools::BeamSelection& bs);
 
     algorithms::pingtools::BeamSelection get_beam_selection_all();
-    virtual uint32_t get_number_of_beams_legacy();
+    virtual uint32_t                     get_number_of_beams_legacy();
 
-    xt::xtensor<float, 1> get_beam_crosstrack_angles_legacy();
-    virtual xt::xtensor<float, 1>
-        get_beam_crosstrack_angles_legacy(const algorithms::pingtools::BeamSelection& bs);
+    xt::xtensor<float, 1>         get_beam_crosstrack_angles_legacy();
+    virtual xt::xtensor<float, 1> get_beam_crosstrack_angles_legacy(
+        const algorithms::pingtools::BeamSelection& bs);
 
-    algorithms::geoprocessing::datastructures::XYZ<1> get_xyz();
-    virtual algorithms::geoprocessing::datastructures::XYZ<1>
-        get_xyz(const algorithms::pingtools::BeamSelection& selection);
+    algorithms::geoprocessing::datastructures::XYZ<1>         get_xyz();
+    virtual algorithms::geoprocessing::datastructures::XYZ<1> get_xyz(
+        const algorithms::pingtools::BeamSelection& selection);
 
     float get_bottom_z();
     float get_bottom_z(const algorithms::pingtools::BeamSelection& selection);
 
-    xt::xtensor<float, 1> get_two_way_travel_times_legacy();
-    virtual xt::xtensor<float, 1>
-        get_two_way_travel_times_legacy(const algorithms::pingtools::BeamSelection& selection);
+    xt::xtensor<float, 1>         get_two_way_travel_times_legacy();
+    virtual xt::xtensor<float, 1> get_two_way_travel_times_legacy(
+        const algorithms::pingtools::BeamSelection& selection);
 
     tools::classhelper::ObjectPrinter __printer__(unsigned int float_precision,
                                                   bool         superscript_exponents) const;
