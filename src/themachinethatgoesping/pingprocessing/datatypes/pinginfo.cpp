@@ -46,8 +46,8 @@ void PingInfo::set_channel_id(std::string_view channel_id)
 }
 
 // ----- combined setter -----
-void PingInfo::set_data(std::string_view             channel_id,
-                        SensorConfigurationFlyweight sensor_configuration,
+void PingInfo::set_data(std::string_view                      channel_id,
+                        SensorConfigurationFlyweight          sensor_configuration,
                         NavigationInterpolatorLatLonFlyweight navigation_interpolator_latlon)
 {
     _data                           = PingInfoData{ std::string(channel_id) };
@@ -67,13 +67,11 @@ const navigation::SensorConfiguration& PingInfo::get_sensor_configuration() cons
 {
     return _sensor_configuration.get();
 }
-void PingInfo::set_sensor_configuration(
-    const navigation::SensorConfiguration& sensor_configuration)
+void PingInfo::set_sensor_configuration(const navigation::SensorConfiguration& sensor_configuration)
 {
     _sensor_configuration = sensor_configuration;
 }
-void PingInfo::set_sensor_configuration_flyweight(
-    SensorConfigurationFlyweight sensor_configuration)
+void PingInfo::set_sensor_configuration_flyweight(SensorConfigurationFlyweight sensor_configuration)
 {
     _sensor_configuration = std::move(sensor_configuration); // avoid reference counting
 }
@@ -107,9 +105,9 @@ bool PingInfo::has_sensor_data_latlon() const
 {
     return has_navigation_interpolator_latlon();
 }
-navigation::datastructures::SensordataLatLon PingInfo::get_sensor_data_latlon() const
+navigation::datastructures::SensordataLatLon PingInfo::get_sensor_data_latlon(double timestamp) const
 {
-    return get_navigation_interpolator_latlon().get_sensor_data(get_timestamp());
+    return get_navigation_interpolator_latlon().get_sensor_data(get_timestamp() + timestamp);
 }
 
 bool PingInfo::has_geolocation() const
@@ -124,6 +122,55 @@ navigation::datastructures::GeolocationLatLon PingInfo::get_geolocation(
     return sc.compute_target_position(
         target_id.value_or(sc.get_transducer_transmit_receive_id(get_channel_id()).first),
         get_sensor_data_latlon());
+}
+
+navigation::datastructures::SensorPose PingInfo::get_sensor_pose(
+    std::string_view                                             target_id,
+    std::optional<float>                                         reference_heading_in_degrees,
+    std::string_view                                             subarray_id,
+    const std::optional<navigation::datastructures::SensorPose>& subarray_pose) const
+{
+    const auto& sc          = get_sensor_configuration();
+    const auto  sensor_data = get_sensor_data_latlon();
+
+    // default reference heading: vessel heading at ping time, so all targets of the ping share one
+    // surface frame
+    const float ref_heading =
+        reference_heading_in_degrees.value_or(sc.get_vessel_rotation(sensor_data).ypr()[0]);
+
+    return sc.compute_target_pose(target_id, sensor_data, ref_heading, subarray_id, subarray_pose);
+}
+
+std::vector<navigation::datastructures::SensorPose> PingInfo::get_sensor_poses(
+    std::string_view                                             target_id,
+    const xt::xtensor<float, 1>&                                 two_way_travel_times,
+    std::optional<float>                                         reference_heading_in_degrees,
+    std::string_view                                             subarray_id,
+    const std::optional<navigation::datastructures::SensorPose>& subarray_pose,
+    int                                                          mp_cores) const
+{
+    const auto& sc = get_sensor_configuration();
+
+    // shared reference heading (vessel heading at ping/transmit time); each receive pose keeps the
+    // residual yaw relative to it
+    const float ref_heading = reference_heading_in_degrees.value_or(
+        sc.get_vessel_rotation(get_sensor_data_latlon()).ypr()[0]);
+
+    std::vector<navigation::datastructures::SensorPose> sensor_poses(two_way_travel_times.size());
+
+    const auto n = static_cast<long>(two_way_travel_times.size());
+
+#pragma omp parallel for num_threads(mp_cores)
+    for (long i = 0; i < n; ++i)
+    {
+        sensor_poses[i] = sc.compute_target_pose(target_id,
+                                                 get_sensor_data_latlon(two_way_travel_times(i)),
+                                                 ref_heading,
+                                                 subarray_id,
+                                                 subarray_pose);
+    }
+
+    return sensor_poses;
 }
 
 // ----- operators -----

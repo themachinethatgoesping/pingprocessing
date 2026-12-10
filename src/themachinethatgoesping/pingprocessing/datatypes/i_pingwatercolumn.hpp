@@ -101,6 +101,10 @@ class I_PingWatercolumn
     {
         return this->get_ping_info()->get_timestamp();
     }
+    navigation::datastructures::SensorPose get_ref_pose() const override
+    {
+        return this->get_ping_info()->get_sensor_pose("0");
+    }
 
     virtual bool has_tx_signal_parameters_legacy() const;
     virtual bool has_number_of_tx_sectors_legacy() const;

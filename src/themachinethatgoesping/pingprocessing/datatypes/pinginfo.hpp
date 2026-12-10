@@ -15,6 +15,9 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
+
+#include <xtensor/containers/xtensor.hpp>
 
 #include <boost/container_hash/hash.hpp>
 #include <boost/flyweight.hpp>
@@ -163,11 +166,51 @@ class PingInfo
         NavigationInterpolatorLatLonFlyweight navigation_interpolator_latlon);
 
     bool                                         has_sensor_data_latlon() const;
-    navigation::datastructures::SensordataLatLon get_sensor_data_latlon() const;
+
+    /**
+     * @brief Interpolated sensor data (attitude/navigation) for this ping.
+     *
+     * @param timestamp time offset in seconds relative to the ping timestamp (0 = ping time)
+     */
+    navigation::datastructures::SensordataLatLon get_sensor_data_latlon(double timestamp = 0.0) const;
 
     bool                                          has_geolocation() const;
     navigation::datastructures::GeolocationLatLon get_geolocation(
         std::optional<std::string> target_id = std::nullopt) const;
+
+    /**
+     * @brief Compute the pose (position + orientation) of a target for this ping.
+     *
+     * @param target_id name of the target (e.g. a transducer)
+     * @param reference_heading_in_degrees heading removed from the pose (default: vessel heading at
+     * ping time)
+     * @param subarray_id optional registered subarray offset of the target to add
+     * @param subarray_pose optional explicit subarray offset (overrides subarray_id)
+     */
+    navigation::datastructures::SensorPose get_sensor_pose(
+        std::string_view                                             target_id,
+        std::optional<float>                                         reference_heading_in_degrees = std::nullopt,
+        std::string_view                                             subarray_id                  = "",
+        const std::optional<navigation::datastructures::SensorPose>& subarray_pose = std::nullopt) const;
+
+    /**
+     * @brief Compute target poses sampled at ping time + each two way travel time (receive poses).
+     *
+     * @param target_id name of the target (e.g. a transducer)
+     * @param two_way_travel_times time offsets in seconds relative to the ping timestamp
+     * @param reference_heading_in_degrees heading removed from the poses (default: vessel heading at
+     * ping time)
+     * @param subarray_id optional registered subarray offset of the target to add
+     * @param subarray_pose optional explicit subarray offset (overrides subarray_id)
+     * @param mp_cores number of OpenMP threads to use
+     */
+    std::vector<navigation::datastructures::SensorPose> get_sensor_poses(
+        std::string_view                                             target_id,
+        const xt::xtensor<float, 1>&                                 two_way_travel_times,
+        std::optional<float>                                         reference_heading_in_degrees = std::nullopt,
+        std::string_view                                             subarray_id                  = "",
+        const std::optional<navigation::datastructures::SensorPose>& subarray_pose                = std::nullopt,
+        int                                                          mp_cores                     = 1) const;
 
     // ----- operators -----
     bool operator==(const PingInfo& other) const;

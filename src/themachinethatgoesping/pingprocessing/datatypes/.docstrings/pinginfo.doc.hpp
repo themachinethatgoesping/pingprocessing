@@ -1,4 +1,4 @@
-//sourcehash: fb1b765582fe5d4e6e2b2b40ba7169b2db8084551a7b916c0223291010ee5a3f
+//sourcehash: dcc642854daab0b12b86caf5c08be964ece4d30740038d4ad7eedd18c1ee40c7
 
 /*
   This file contains docstrings for use in the Python bindings.
@@ -101,7 +101,48 @@ Returns:
 
 )doc";
 
-static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_PingInfo_get_sensor_data_latlon = R"doc()doc";
+static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_PingInfo_get_sensor_data_latlon =
+R"doc(Interpolated sensor data (attitude/navigation) for this ping.
+
+Args:
+    timestamp: time offset in seconds relative to the ping timestamp
+               (0 = ping time)
+
+)doc";
+
+static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_PingInfo_get_sensor_pose =
+R"doc(Compute the pose (position + orientation) of a target for this ping.
+
+Args:
+    target_id: name of the target (e.g. a transducer)
+    reference_heading_in_degrees: heading removed from the pose
+                                  (default: vessel heading at ping
+                                  time)
+    subarray_id: optional registered subarray offset of the target to
+                 add
+    subarray_pose: optional explicit subarray offset (overrides
+                   subarray_id)
+
+)doc";
+
+static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_PingInfo_get_sensor_poses =
+R"doc(Compute target poses sampled at ping time + each two way travel time
+(receive poses).
+
+Args:
+    target_id: name of the target (e.g. a transducer)
+    two_way_travel_times: time offsets in seconds relative to the ping
+                          timestamp
+    reference_heading_in_degrees: heading removed from the poses
+                                  (default: vessel heading at ping
+                                  time)
+    subarray_id: optional registered subarray offset of the target to
+                 add
+    subarray_pose: optional explicit subarray offset (overrides
+                   subarray_id)
+    mp_cores: number of OpenMP threads to use
+
+)doc";
 
 static const char *mkd_doc_themachinethatgoesping_pingprocessing_datatypes_PingInfo_get_timestamp = R"doc()doc";
 

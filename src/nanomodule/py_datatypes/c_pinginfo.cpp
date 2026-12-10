@@ -7,6 +7,9 @@
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/string_view.h>
+#include <nanobind/stl/vector.h>
+
+#include <xtensor-python/nanobind/pytensor.hpp>
 
 #include <boost/flyweight.hpp>
 
@@ -114,13 +117,31 @@ void init_c_pinginfo(nanobind::module_& m)
             DOC_PingInfo(has_sensor_data_latlon));
     cls.def("get_sensor_data_latlon",
             &PingInfo::get_sensor_data_latlon,
-            DOC_PingInfo(get_sensor_data_latlon));
+            DOC_PingInfo(get_sensor_data_latlon),
+            nb::arg("timestamp") = 0.0);
     cls.def("has_geolocation", &PingInfo::has_geolocation, DOC_PingInfo(has_geolocation));
     cls.def(
         "get_geolocation",
         nb::overload_cast<std::optional<std::string>>(&PingInfo::get_geolocation, nb::const_),
         DOC_PingInfo(get_geolocation),
         nb::arg("target_id") = std::nullopt);
+
+    cls.def("get_sensor_pose",
+            &PingInfo::get_sensor_pose,
+            DOC_PingInfo(get_sensor_pose),
+            nb::arg("target_id"),
+            nb::arg("reference_heading_in_degrees") = std::nullopt,
+            nb::arg("subarray_id")                  = "",
+            nb::arg("subarray_pose")                = std::nullopt);
+    cls.def("get_sensor_poses",
+            &PingInfo::get_sensor_poses,
+            DOC_PingInfo(get_sensor_poses),
+            nb::arg("target_id"),
+            nb::arg("two_way_travel_times"),
+            nb::arg("reference_heading_in_degrees") = std::nullopt,
+            nb::arg("subarray_id")                  = "",
+            nb::arg("subarray_pose")                = std::nullopt,
+            nb::arg("mp_cores")                     = 1);
 
     cls __PYCLASS_DEFAULT_COPY__(PingInfo)
         __PYCLASS_DEFAULT_PRINTING__(PingInfo);

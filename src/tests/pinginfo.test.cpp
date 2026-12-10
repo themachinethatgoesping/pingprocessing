@@ -2,9 +2,12 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include <boost/flyweight.hpp>
+
+#include <xtensor/containers/xtensor.hpp>
 
 #include <themachinethatgoesping/navigation/navigationinterpolatorlatlon.hpp>
 #include <themachinethatgoesping/navigation/sensorconfiguration.hpp>
@@ -136,4 +139,58 @@ TEST_CASE("PingInfo: equality operator", "[pinginfo]")
 
     b.set_channel_id("Y");
     REQUIRE(a != b);
+}
+
+TEST_CASE("PingInfo: get_sensor_pose / get_sensor_poses match compute_target_pose", "[pinginfo]")
+{
+    namespace dst = navigation::datastructures;
+
+    navigation::SensorConfiguration sc;
+    sc.set_attitude_source("mru", 0.f, 0.f, 0.f);
+    sc.set_position_source("gps", 0.f, 0.f, 0.f);
+    sc.add_target("0", dst::SensorPose("0", 1.f, 2.f, 3.f, 0.f, 0.f, 0.f));
+
+    navigation::NavigationInterpolatorLatLon nav(sc);
+    nav.set_data_attitude({ 0., 10. }, { 2.f, 2.f }, { -3.f, -3.f }); // pitch, roll (constant)
+    nav.set_data_heading({ 0., 10. }, { 30.f, 40.f });               // heading ramps 30 -> 40
+    nav.set_data_position({ 0., 10. }, { 53.0, 53.0 }, { 8.0, 8.0 });
+
+    PingInfo pi;
+    pi.set_data("0", SensorConfigurationFlyweight(sc), NavigationInterpolatorLatLonFlyweight(nav));
+    pi.set_timestamp(5.0); // heading at t=5 is 35
+
+    const auto  sensor_data    = pi.get_sensor_data_latlon();
+    const float vessel_heading = sc.get_vessel_rotation(sensor_data).ypr()[0];
+
+    SECTION("default reference heading is the vessel heading (residual yaw ~0)")
+    {
+        const auto pose = pi.get_sensor_pose("0");
+        REQUIRE(pose == sc.compute_target_pose("0", sensor_data, vessel_heading));
+        CHECK(pose.yaw() == Catch::Approx(0.f).margin(1e-4));
+    }
+
+    SECTION("explicit reference heading is passed through")
+    {
+        const auto pose = pi.get_sensor_pose("0", 0.f);
+        REQUIRE(pose == sc.compute_target_pose("0", sensor_data, 0.f));
+        CHECK(pose.yaw() == Catch::Approx(vessel_heading).margin(1e-3));
+    }
+
+    SECTION("get_sensor_poses samples ping time + each two way travel time")
+    {
+        xt::xtensor<float, 1> twtt = { 0.f, 2.f, 4.f };
+
+        const auto poses = pi.get_sensor_poses("0", twtt);
+        REQUIRE(poses.size() == 3);
+
+        for (std::size_t i = 0; i < twtt.size(); ++i)
+            REQUIRE(poses[i] ==
+                    sc.compute_target_pose("0", pi.get_sensor_data_latlon(twtt(i)), vessel_heading));
+
+        // heading ramps 30 -> 40 over t=0..10; reference is 35 (t=5) so the residual yaw is the
+        // turn since transmit
+        CHECK(poses[0].yaw() == Catch::Approx(0.f).margin(1e-3));
+        CHECK(poses[1].yaw() == Catch::Approx(2.f).margin(1e-3));
+        CHECK(poses[2].yaw() == Catch::Approx(4.f).margin(1e-3));
+    }
 }
