@@ -202,3 +202,7 @@ cython_debug/
 *nogit.*
 *.wcd.tmtgp.cache
 *.tmtgp.index
+
+# LTO incremental cache (sibling of builddir)
+lto_cache/
+*/lto_cache/
